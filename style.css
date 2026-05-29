@@ -128,3 +128,65 @@ footer {
     padding: 20px;
     font-size: 0.9rem;
 }
+
+/* Interactive telemetry card */
+.interactive-card .telemetry-top{
+    position: relative;
+}
+.interactive-card .telemetry-top img{
+    height: 160px;
+    object-fit: cover;
+    width: 100%;
+    display: block;
+}
+.btn-view{
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    background: linear-gradient(90deg,#2c5e3b,#3b8f5a);
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(50,80,50,0.2);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+.btn-view:hover{ transform: translateY(-3px); box-shadow: 0 10px 24px rgba(50,80,50,0.25); }
+
+.sensors{ display: grid; grid-template-columns: 1fr; gap:10px; margin-top:12px; }
+.sensor{ display:flex; align-items:center; gap:12px; }
+.sensor .label{ width:100px; color:#2c5e3b; font-weight:600; }
+.bar{ flex:1; background:#eef6ee; height:12px; border-radius:8px; overflow:hidden; }
+.fill{ height:100%; background:linear-gradient(90deg,#6bd36b,#2c5e3b); width:0%; transition:width 900ms cubic-bezier(.2,.9,.3,1); }
+.sensor .value{ width:60px; text-align:right; color:#444; font-weight:700; }
+
+/* Modal */
+.modal{ display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:2000; align-items:center; justify-content:center; }
+.modal[aria-hidden="false"]{ display:flex; }
+.modal-content{ background:white; border-radius:10px; padding:22px; width:90%; max-width:760px; box-shadow:0 20px 60px rgba(0,0,0,0.25); animation:pop .18s ease; }
+.modal-close{ position:absolute; right:18px; top:14px; background:transparent; border:none; font-size:28px; color:#666; cursor:pointer; }
+.modal h3{ margin-bottom:10px; color:#2c5e3b; }
+.modal-body{ display:flex; gap:18px; flex-wrap:wrap; }
+.chart{ flex:1 1 320px; height:160px; background:linear-gradient(180deg,#f6fbf7,#eef7ee); border-radius:8px; display:flex; align-items:center; justify-content:center; color:#2c5e3b; font-weight:700; }
+.modal-list{ flex:1 1 220px; list-style:none; padding:0; display:flex; flex-direction:column; gap:8px; }
+.modal-list li{ background:#f7f9f7; padding:8px 12px; border-radius:6px; border-left:4px solid #2c5e3b; }
+
+@keyframes pop{ from{ transform: translateY(6px) scale(.995); opacity:0 } to{ transform:none; opacity:1 } }
+
+@media(min-width:700px){ .sensors{ grid-template-columns: repeat(3,1fr); } }
+
+/* Modal refinements for chart */
+.modal-content{ position:relative; padding:18px 22px 22px; }
+.modal-header{ display:flex; gap:12px; align-items:center; margin-bottom:8px; }
+.cow-avatar{ width:56px; height:56px; object-fit:cover; border-radius:8px; border:2px solid #eaf6ea; }
+.muted{ color:#6b6b6b; font-size:0.95rem; }
+.chart-wrap{ flex:1 1 420px; min-height:220px; background:linear-gradient(180deg,#fbfffb,#eefcf0); border-radius:8px; padding:10px; }
+.chart-wrap canvas{ width:100% !important; height:100% !important; }
+.modal-side{ flex:0 0 260px; display:flex; flex-direction:column; gap:12px; }
+.btn-small{ background:#2c5e3b; color:white; border:none; padding:8px 10px; border-radius:8px; cursor:pointer; }
+
+@media(max-width:720px){
+    .modal-body{ flex-direction:column-reverse; }
+    .modal-side{ width:100%; }
+}

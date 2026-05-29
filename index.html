@@ -38,11 +38,32 @@
             </div>
         </div>
 
-        <div class="card">
-            <img src="https://images.unsplash.com/photo-1516259762381-22954d7d3ad2?auto=format&fit=crop&w=600&q=80" alt="Coleiras de monitoramento IoT">
+        <div class="card interactive-card">
+            <div class="telemetry-top">
+                <img src="https://images.unsplash.com/photo-1516259762381-22954d7d3ad2?auto=format&fit=crop&w=800&q=80" alt="Coleiras de monitoramento IoT">
+                <button class="btn-view" id="openTelemetry">Ver Telemetria</button>
+            </div>
             <div class="card-content">
-                <h3>Coleiras de identificação e Brincos Inteligentes</h3>
-                <p>Cada animal possui sensores que monitoram a ruminação, passos, temperatura e saúde geral. Se uma vaca demonstrar qualquer alteração, o veterinário é alertado instantaneamente.</p>
+                <h3>Telemetria e Monitoramento</h3>
+                <p>Monitore ruminação, passos e temperatura em tempo real. Interaja com os dados e receba alertas proativos.</p>
+
+                <div class="sensors">
+                    <div class="sensor">
+                        <div class="label">Ruminação</div>
+                        <div class="bar"><div class="fill" style="width:75%"></div></div>
+                        <div class="value">75%</div>
+                    </div>
+                    <div class="sensor">
+                        <div class="label">Atividade</div>
+                        <div class="bar"><div class="fill" style="width:42%"></div></div>
+                        <div class="value">42%</div>
+                    </div>
+                    <div class="sensor">
+                        <div class="label">Temperatura</div>
+                        <div class="bar"><div class="fill" style="width:52%"></div></div>
+                        <div class="value">38.3°C</div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -79,6 +100,142 @@
             </div>
         </div>
     </section>
+    </section>
+
+    <!-- Modal de Telemetria -->
+    <div id="telemetryModal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <button class="modal-close" id="closeTelemetry">&times;</button>
+            <div class="modal-header">
+                <img src="https://images.unsplash.com/photo-1556228045-26b1f2f8d8f9?auto=format&fit=crop&w=200&q=60" alt="Vaca" class="cow-avatar">
+                <div>
+                    <h3>Telemetria Detalhada — Vaca #A124</h3>
+                    <p class="muted">Última atualização: <span id="lastUpdate">--</span></p>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="chart-wrap">
+                    <canvas id="telemetryChart"></canvas>
+                </div>
+                <div class="modal-side">
+                    <ul class="modal-list" id="metricsList">
+                        <li>Ruminação: <strong id="m-rum">--%</strong></li>
+                        <li>Passos (24h): <strong id="m-steps">--</strong></li>
+                        <li>Temperatura: <strong id="m-temp">--°C</strong></li>
+                        <li>Status: <strong id="m-status">--</strong></li>
+                    </ul>
+                    <button id="simulatePause" class="btn-small">Pausar simulação</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Elementos
+        const openBtn = document.getElementById('openTelemetry');
+        const closeBtn = document.getElementById('closeTelemetry');
+        const modal = document.getElementById('telemetryModal');
+        const lastUpdate = document.getElementById('lastUpdate');
+        const mRum = document.getElementById('m-rum');
+        const mSteps = document.getElementById('m-steps');
+        const mTemp = document.getElementById('m-temp');
+        const mStatus = document.getElementById('m-status');
+        const pauseBtn = document.getElementById('simulatePause');
+
+        // State de simulação
+        let simInterval = null;
+        let simPaused = false;
+
+        // Dados iniciais (12 pontos)
+        const labels = Array.from({length:12}, (_,i)=> `${12 - (11 - i)}h`);
+        const rumData = Array.from({length:12}, ()=> 50 + Math.round(Math.random()*40));
+        const tempData = Array.from({length:12}, ()=> 37 + Math.random()*2);
+        const stepsBase = 8200;
+
+        // Criar gráfico (linha para ruminação)
+        const ctx = document.getElementById('telemetryChart').getContext('2d');
+        const telemetryChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Ruminação (%)',
+                    data: rumData,
+                    borderColor: '#2c5e3b',
+                    backgroundColor: 'rgba(44,94,59,0.12)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100 }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        function updateMetrics(){
+            const currentRum = rumData[rumData.length-1];
+            const currentTemp = (tempData[tempData.length-1]).toFixed(1);
+            const steps = stepsBase + Math.round(Math.random()*1200 - 400);
+            mRum.textContent = currentRum + '%';
+            mTemp.textContent = currentTemp + '°C';
+            mSteps.textContent = steps.toLocaleString();
+            mStatus.textContent = currentTemp > 39 ? 'Alerta' : 'Saudável';
+            lastUpdate.textContent = new Date().toLocaleTimeString();
+        }
+
+        function pushSimulatedPoint(){
+            // empurra novo ponto
+            const nextRum = Math.max(20, Math.min(95, Math.round(rumData[rumData.length-1] + (Math.random()*10-5))));
+            const nextTemp = Math.max(36, Math.min(41, +(tempData[tempData.length-1] + (Math.random()*0.4-0.2)).toFixed(2)));
+            rumData.push(nextRum); rumData.shift();
+            tempData.push(nextTemp); tempData.shift();
+            // labels rotativas
+            const nextLabel = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            telemetryChart.data.labels.push(nextLabel);
+            telemetryChart.data.labels.shift();
+            telemetryChart.data.datasets[0].data = rumData;
+            telemetryChart.update();
+            updateMetrics();
+        }
+
+        function startSimulation(){
+            if(simInterval) clearInterval(simInterval);
+            simInterval = setInterval(()=>{ if(!simPaused) pushSimulatedPoint(); }, 3000);
+        }
+
+        function openModal(){
+            modal.setAttribute('aria-hidden','false');
+            // anima barras de card
+            document.querySelectorAll('.fill').forEach(f=>{ const target = f.getAttribute('data-target') || f.style.width; f.style.width='0%'; setTimeout(()=> f.style.width = target, 60); });
+            updateMetrics();
+        }
+        function closeModal(){ modal.setAttribute('aria-hidden','true'); }
+
+        openBtn && openBtn.addEventListener('click', ()=>{ openModal(); startSimulation(); });
+        closeBtn && closeBtn.addEventListener('click', ()=>{ closeModal(); });
+        window.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+
+        pauseBtn && pauseBtn.addEventListener('click', ()=>{
+            simPaused = !simPaused; pauseBtn.textContent = simPaused ? 'Retomar simulação' : 'Pausar simulação';
+        });
+
+        // Animação inicial das barras no carregamento
+        document.addEventListener('DOMContentLoaded', ()=>{
+            document.querySelectorAll('.fill').forEach(f=>{
+                const w = f.style.width || '0%'; f.setAttribute('data-target', w); f.style.width='0%'; setTimeout(()=> f.style.width = w, 120);
+            });
+            updateMetrics();
+        });
+    </script>
 
     <footer>
         <p>&copy; 2026 EcoMilk Tech - Fazenda Sustentável do Futuro.</p>
